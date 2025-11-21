@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Smartphone - Guia Completo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+        
+        .phone-container {
+            flex-shrink: 0;
+        }
+        
+        .phone-model {
+            background-color: #222;
+            width: 300px;
+            height: 580px;
+            border-radius: 35px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px;
+        }
+        
+        .phone-screen {
+            background: linear-gradient(160deg, #8e9eab, #eef2f3);
+            width: 100%;
+            height: 85%;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .screen-content {
+            padding: 15px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .app-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0 auto;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .app-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .app-icon.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 3px #1a2a6c, 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .app-name {
+            font-size: 0.65rem;
+            text-align: center;
+            margin-top: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .info-panel {
+            flex: 1;
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            max-height: 580px;
+            min-height: 580px;
+            overflow: hidden;
+        }
+        
+        .info-title {
+            color: #1a2a6c;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #fdbb2d;
+            padding-bottom: 8px;
+        }
+        
+        .info-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .info-content p {
+            margin-bottom: 12px;
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+        
+        .info-content ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .info-content li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .component-highlight {
+            background-color: #fff9e6;
+            border-left: 4px solid #fdbb2d;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .phone-component {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .phone-component:hover {
+            transform: scale(1.1);
+        }
+        
+        .component-dot {
+            width: 16px;
+            height: 16px;
+            background-color: #ff4757;
+            border-radius: 50%;
+            position: absolute;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(255, 71, 87, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+        }
+        
+        .component-label {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .phone-component:hover .component-label {
+            opacity: 1;
+        }
+        
+        .power-button {
+            top: 240px;
+            right: -8px;
+        }
+        
+        .volume-buttons {
+            top: 170px;
+            right: -8px;
+        }
+        
+        .front-camera {
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .speaker {
+            top: 18px;
+            left: 40%;
+        }
+        
+        .charging-port {
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .bottom-speaker {
+            bottom: 12px;
+            left: 30%;
+        }
+        
+        .microphone {
+            bottom: 12px;
+            left: 60%;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #1a2a6c;
+        }
+        
+        .safety-tips {
+            background-color: #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .tip-icon {
+            font-size: 1.3rem;
+            color: #e17055;
+            flex-shrink: 0;
+        }
+        
+        .tip-content {
+            flex: 1;
+        }
+        
+        .app-detail-content {
+            display: none;
+        }
+        
+        .app-detail-content.active {
+            display: block;
+        }
+        
+        .app-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .app-header-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 15px;
+            background-color: rgba(0, 0, 0, 0.05);
+            font-size: 0.7rem;
+            color: #333;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .dock {
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 8px;
+            display: flex;
+            justify-content: space-around;
+            margin: 10px;
+        }
+        
+        .dock-app {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .dock-app:hover {
+            transform: scale(1.1);
+        }
+        
+        .dock-app.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 3px #1a2a6c, 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .home-button {
+            background-color: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 15px;
+            align-self: flex-start;
+        }
+        
+        .home-button:hover {
+            background-color: #fdbb2d;
+            transform: translateY(-2px);
+        }
+        
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: white;
+            padding: 15px;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @media (max-width: 968px) {
+            .main-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .info-panel {
+                max-width: 100%;
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Simulador de Smartphone</h1>
+            <p class="subtitle">Aprenda a usar todas as funções do seu celular de forma simples e segura</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="phone-container">
+                <div class="phone-model">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>12:30</span>
+                            <span>📶 100% 🔋</span>
+                        </div>
+                        
+                        <div class="screen-content">
+                            <h3 style="color: #1a2a6c; text-align: center; margin: 10px 0; font-size: 1.1rem;">Toque nos ícones para aprender</h3>
+                            
+                            <div class="app-grid">
+                                <!-- Linha 1 -->
+                                <div class="app-item" onclick="selectApp('phone')">
+                                    <div class="app-icon" style="background-color: #4CAF50;">📞</div>
+                                    <div class="app-name">Telefone</div>
+                                </div>
+                                
+                                <div class="app-item" onclick="selectApp('messages')">
+                                    <div class="app-icon" style="background-color: #2196F3;">💬</div>
+                                    <div class="app-name">Mensagens</div>
+                                </div>
+                                
+                                <div class="app-item" onclick="selectApp('camera')">
+                                    <div class="app-icon" style="background-color: #FF9800;">📷</div>
+                                    <div class="app-name">Câmera</div>
+                                </div>
+                                
+                                <div class="app-item" onclick="selectApp('gallery')">
+                                    <div class="app-icon" style="background-color: #9C27B0;">🖼️</div>
+                                    <div class="app-name">Galeria</div>
+                                </div>
+                                
+                                <!-- Linha 2 -->
+                                <div class="app-item" onclick="selectApp('config')">
+                                    <div class="app-icon" style="background-color: #795548;">⚙️</div>
+                                    <div class="app-name">Configurações</div>
+                                </div>
+                                
+                                <div class="app-item" onclick="selectApp('apps')">
+                                    <div class="app-icon" style="background-color: #607D8B;">📱</div>
+                                    <div class="app-name">Loja de Apps</div>
+                                </div>
+                                
+                                <div class="app-item" onclick="selectApp('videos')">
+                                    <div class="app-icon" style="background-color: #F44336;">🎬</div>
+                                    <div class="app-name">Vídeos</div>
+                                </div>
+                                
+                                <div class="app-item" onclick="selectApp('security')">
+                                    <div class="app-icon" style="background-color: #009688;">🔒</div>
+                                    <div class="app-name">Segurança</div>
+                                </div>
+                            </div>
+                            
+                            <div class="dock">
+                                <div class="dock-app" style="background-color: #2196F3;" onclick="goHome()">🏠</div>
+                                <div class="dock-app" style="background-color: #4CAF50;" onclick="selectApp('browser')">🌐</div>
+                                <div class="dock-app" style="background-color: #FF9800;" onclick="selectApp('contacts')">👤</div>
+                                <div class="dock-app" style="background-color: #9C27B0;" onclick="selectApp('music')">🎵</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Componentes do celular -->
+                    <div class="phone-component power-button">
+                        <div class="component-dot"></div>
+                        <div class="component-label">Liga/Desliga</div>
+                    </div>
+                    
+                    <div class="phone-component volume-buttons">
+                        <div class="component-dot"></div>
+                        <div class="component-label">Volume</div>
+                    </div>
+                    
+                    <div class="phone-component front-camera">
+                        <div class="component-dot"></div>
+                        <div class="component-label">Câmera Frontal</div>
+                    </div>
+                    
+                    <div class="phone-component speaker">
+                        <div class="component-dot"></div>
+                        <div class="component-label">Alto-falante</div>
+                    </div>
+                    
+                    <div class="phone-component charging-port">
+                        <div class="component-dot"></div>
+                        <div class="component-label">Carregamento</div>
+                    </div>
+                    
+                    <div class="phone-component bottom-speaker">
+                        <div class="component-dot"></div>
+                        <div class="component-label">Alto-falante</div>
+                    </div>
+                    
+                    <div class="phone-component microphone">
+                        <div class="component-dot"></div>
+                        <div class="component-label">Microfone</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <button class="home-button" onclick="goHome()">🏠 Voltar ao Início</button>
+                
+                <div class="section active" id="section-intro">
+                    <h2 class="info-title">Introdução ao Smartphone</h2>
+                    <div class="info-content">
+                        <p>Seu smartphone é um dispositivo poderoso que pode ajudar você em muitas tarefas do dia a dia. Vamos aprender a usá-lo juntos!</p>
+                        
+                        <div class="component-highlight">
+                            <strong>Como usar este guia:</strong> Toque nos ícones do celular para aprender sobre cada função.
+                        </div>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Partes importantes do celular:</h3>
+                        <ul>
+                            <li><strong>Tela sensível ao toque:</strong> Toque nos ícones para abrir aplicativos</li>
+                            <li><strong>Botão de liga/desliga:</strong> Na lateral, para ligar e desligar o celular</li>
+                            <li><strong>Botões de volume:</strong> Controlam o som das chamadas e músicas</li>
+                            <li><strong>Câmeras:</strong> Para fotos, vídeos e videochamadas</li>
+                            <li><strong>Porta de carregamento:</strong> Para conectar o carregador na parte inferior</li>
+                        </ul>
+                        
+                        <p>Toque em qualquer ícone no celular para começar a explorar!</p>
+                    </div>
+                </div>
+                
+                <!-- TELEFONE -->
+                <div class="app-detail-content" id="app-phone">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #4CAF50;">📞</div>
+                        <h2 class="info-title">Aplicativo de Telefone</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>O aplicativo de telefone permite fazer e receber chamadas.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone verde do telefone para abrir</li>
+                            <li>Digite o número usando o teclado numérico</li>
+                            <li>Toque no botão verde de telefone para ligar</li>
+                            <li>Toque no botão vermelho para encerrar a chamada</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica:</strong> Você pode salvar números frequentes na lista de contatos para ligar mais rapidamente.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- MENSAGENS -->
+                <div class="app-detail-content" id="app-messages">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #2196F3;">💬</div>
+                        <h2 class="info-title">Aplicativo de Mensagens</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Envie e receba mensagens de texto e multimídia.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone de mensagens para abrir</li>
+                            <li>Toque no botão "+" ou "Nova mensagem"</li>
+                            <li>Selecione um contato ou digite um número</li>
+                            <li>Digite sua mensagem e toque em enviar</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica:</strong> Você pode enviar fotos, vídeos e arquivos através de mensagens multimídia (MMS).
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CÂMERA -->
+                <div class="app-detail-content" id="app-camera">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #FF9800;">📷</div>
+                        <h2 class="info-title">Aplicativo de Câmera</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Tire fotos e grave vídeos com a câmera do seu celular.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone da câmera para abrir</li>
+                            <li>Enquadre a imagem que deseja fotografar</li>
+                            <li>Toque no botão circular para tirar a foto</li>
+                            <li>Mantenha pressionado o botão para gravar vídeo</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica:</strong> Toque na tela para focar em um objeto específico da cena.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- GALERIA -->
+                <div class="app-detail-content" id="app-gallery">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #9C27B0;">🖼️</div>
+                        <h2 class="info-title">Galeria de Fotos</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Visualize e organize suas fotos e vídeos na galeria.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone da galeria para abrir</li>
+                            <li>Navegue pelas suas fotos e vídeos</li>
+                            <li>Toque em uma foto para vê-la em tela cheia</li>
+                            <li>Use os botões para compartilhar, editar ou excluir</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica:</strong> Você pode criar álbuns para organizar suas fotos por evento ou data.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CONFIGURAÇÕES -->
+                <div class="app-detail-content" id="app-config">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #795548;">⚙️</div>
+                        <h2 class="info-title">Configurações do Celular</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Personalize e ajuste as configurações do seu smartphone.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Configurações importantes:</h3>
+                        <ul>
+                            <li><strong>Wi-Fi:</strong> Conecte-se a redes sem fio</li>
+                            <li><strong>Bluetooth:</strong> Conecte dispositivos sem fio</li>
+                            <li><strong>Som:</strong> Ajuste volumes e tons</li>
+                            <li><strong>Tela:</strong> Configure brilho e tempo de espera</li>
+                            <li><strong>Segurança:</strong> Defina senhas e bloqueios</li>
+                            <li><strong>Aplicativos:</strong> Gerencie os apps instalados</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica:</strong> Use a busca nas configurações para encontrar rapidamente o que precisa.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- LOJA DE APPS -->
+                <div class="app-detail-content" id="app-apps">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #607D8B;">📱</div>
+                        <h2 class="info-title">Loja de Aplicativos</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>A loja de aplicativos permite baixar novos programas para seu celular.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone da loja de aplicativos</li>
+                            <li>Procure por aplicativos usando a barra de pesquisa</li>
+                            <li>Toque em "Instalar" para baixar um aplicativo</li>
+                            <li>Espere o download e instalação serem concluídos</li>
+                        </ul>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Aplicativos úteis para começar:</h3>
+                        <ul>
+                            <li><strong>WhatsApp:</strong> Para mensagens e chamadas</li>
+                            <li><strong>YouTube:</strong> Para assistir vídeos</li>
+                            <li><strong>Google Maps:</strong> Para navegação</li>
+                            <li><strong>Banco do seu banco:</strong> Para serviços bancários</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica de segurança:</strong> Baixe aplicativos apenas da loja oficial do seu celular para evitar vírus.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- VÍDEOS -->
+                <div class="app-detail-content" id="app-videos">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #F44336;">🎬</div>
+                        <h2 class="info-title">Aplicativo de Vídeos</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Assista a vídeos no seu celular através do aplicativo de vídeos.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone de vídeos para abrir</li>
+                            <li>Procure por vídeos na biblioteca ou online</li>
+                            <li>Toque em um vídeo para reproduzir</li>
+                            <li>Use os controles para pausar, avançar ou retroceder</li>
+                        </ul>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Dicas para assistir vídeos:</h3>
+                        <ul>
+                            <li>Gire o celular para modo paisagem para tela cheia</li>
+                            <li>Use fones de ouvido para melhor qualidade de áudio</li>
+                            <li>Conecte-se ao Wi-Fi para assistir sem usar dados móveis</li>
+                            <li>Ajuste o brilho da tela para melhor visualização</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica:</strong> Você pode baixar vídeos para assistir offline quando não tiver internet.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SEGURANÇA -->
+                <div class="app-detail-content" id="app-security">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #009688;">🔒</div>
+                        <h2 class="info-title">Segurança do Celular</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Proteja seu celular e seus dados pessoais com estas dicas importantes.</p>
+                        
+                        <div class="safety-tips">
+                            <div class="tip-item">
+                                <div class="tip-icon">🔒</div>
+                                <div class="tip-content">
+                                    <h3>Senha de Bloqueio</h3>
+                                    <p>Sempre use PIN, padrão ou senha para desbloquear seu celular.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-item">
+                                <div class="tip-icon">📵</div>
+                                <div class="tip-content">
+                                    <h3>Cuidado com Links</h3>
+                                    <p>Não clique em links suspeitos em mensagens ou emails.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-item">
+                                <div class="tip-icon">🛡️</div>
+                                <div class="tip-content">
+                                    <h3>Apps Confiáveis</h3>
+                                    <p>Baixe aplicativos apenas da loja oficial do seu celular.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-item">
+                                <div class="tip-icon">💧</div>
+                                <div class="tip-content">
+                                    <h3>Proteção Física</h3>
+                                    <p>Use uma capa protetora e mantenha o celular longe de líquidos.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Configurações de segurança importantes:</h3>
+                        <ul>
+                            <li><strong>Bloqueio de tela:</strong> Configure PIN, senha ou padrão</li>
+                            <li><strong>Biometria:</strong> Use impressão digital ou reconhecimento facial se disponível</li>
+                            <li><strong>Localização:</strong> Controle quais apps podem acessar sua localização</li>
+                            <li><strong>Permissões:</strong> Revise quais permissões cada app tem</li>
+                            <li><strong>Backup:</strong> Faça backup regular dos seus dados</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- NAVEGADOR -->
+                <div class="app-detail-content" id="app-browser">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #4CAF50;">🌐</div>
+                        <h2 class="info-title">Navegador de Internet</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Acesse sites e pesquise informações na internet.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone do navegador para abrir</li>
+                            <li>Digite o endereço do site na barra de endereços</li>
+                            <li>Use a barra de pesquisa para encontrar informações</li>
+                            <li>Toque nos links para navegar entre páginas</li>
+                        </ul>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Dicas de navegação:</h3>
+                        <ul>
+                            <li><strong>Favoritos:</strong> Salve sites que você visita frequentemente</li>
+                            <li><strong>Abas:</strong> Abra várias páginas ao mesmo tempo</li>
+                            <li><strong>Histórico:</strong> Veja sites que você visitou anteriormente</li>
+                            <li><strong>Downloads:</strong> Baixe arquivos da internet</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica de segurança:</strong> Verifique se os sites começam com "https://" antes de inserir dados pessoais.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTATOS -->
+                <div class="app-detail-content" id="app-contacts">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #FF9800;">👤</div>
+                        <h2 class="info-title">Lista de Contatos</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Armazene e organize os contatos das pessoas que você conhece.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone de contatos para abrir</li>
+                            <li>Toque no botão "+" para adicionar um novo contato</li>
+                            <li>Preencha o nome, telefone e outras informações</li>
+                            <li>Toque em um contato para ligar ou enviar mensagem</li>
+                        </ul>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Informações que você pode salvar:</h3>
+                        <ul>
+                            <li><strong>Nome:</strong> Nome completo da pessoa</li>
+                            <li><strong>Telefone:</strong> Números de celular e residencial</li>
+                            <li><strong>Email:</strong> Endereço de email</li>
+                            <li><strong>Endereço:</strong> Casa ou trabalho</li>
+                            <li><strong>Foto:</strong> Foto para identificar o contato</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica:</strong> Você pode sincronizar seus contatos com sua conta Google ou iCloud para não perdê-los.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MÚSICA -->
+                <div class="app-detail-content" id="app-music">
+                    <div class="app-header">
+                        <div class="app-header-icon" style="background-color: #9C27B0;">🎵</div>
+                        <h2 class="info-title">Aplicativo de Música</h2>
+                    </div>
+                    <div class="info-content">
+                        <p>Ouça suas músicas favoritas no celular.</p>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Como usar:</h3>
+                        <ul>
+                            <li>Toque no ícone de música para abrir</li>
+                            <li>Navegue por suas músicas, artistas ou playlists</li>
+                            <li>Toque em uma música para reproduzir</li>
+                            <li>Use os controles para pausar, pular ou ajustar volume</li>
+                        </ul>
+                        
+                        <h3 style="color: #1a2a6c; margin: 15px 0 8px;">Opções de música:</h3>
+                        <ul>
+                            <li><strong>Músicas salvas:</strong> Músicas que você baixou no celular</li>
+                            <li><strong>Streaming:</strong> Serviços como Spotify, YouTube Music</li>
+                            <li><strong>Rádio online:</strong> Ouça estações de rádio pela internet</li>
+                            <li><strong>Playlists:</strong> Crie listas de reprodução personalizadas</li>
+                        </ul>
+                        
+                        <div class="component-highlight">
+                            <strong>Dica:</strong> Use fones de ouvido para uma experiência musical mais imersiva e privada.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Simulador Educativo - Use este guia para aprender a usar seu smartphone com confiança</p>
+        </footer>
+    </div>
+
+    <script>
+        const appDetails = document.querySelectorAll('.app-detail-content');
+        const sections = document.querySelectorAll('.section');
+        const dockApps = document.querySelectorAll('.dock-app');
+        
+        function selectApp(appName) {
+            console.log('Clicou no app:', appName);
+            
+            // Remove a classe active de todos os ícones
+            document.querySelectorAll('.app-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+            
+            // Remove a classe active de todos os ícones da dock
+            dockApps.forEach(app => {
+                app.classList.remove('active');
+            });
+            
+            // Adiciona a classe active ao ícone clicado (se for um app da tela principal)
+            if (event.currentTarget.querySelector('.app-icon')) {
+                event.currentTarget.querySelector('.app-icon').classList.add('active');
+            }
+            
+            // Se for um app da dock, destaca ele
+            if (event.currentTarget.classList.contains('dock-app')) {
+                event.currentTarget.classList.add('active');
+            }
+            
+            // Esconde todas as seções e detalhes de apps
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            appDetails.forEach(detail => {
+                detail.classList.remove('active');
+            });
+            
+            // Mostra os detalhes do aplicativo selecionado
+            const appDetail = document.getElementById(`app-${appName}`);
+            if (appDetail) {
+                console.log('Encontrou o elemento:', appDetail);
+                appDetail.classList.add('active');
+            } else {
+                console.log('Elemento não encontrado, mostrando padrão');
+                document.getElementById('section-intro').classList.add('active');
+            }
+        }
+        
+        function goHome() {
+            console.log('Voltando ao início');
+            
+            // Remove destaque de todos os ícones
+            document.querySelectorAll('.app-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+            
+            dockApps.forEach(app => {
+                app.classList.remove('active');
+            });
+            
+            // Esconde todos os detalhes de apps
+            appDetails.forEach(detail => {
+                detail.classList.remove('active');
+            });
+            
+            // Mostra a seção de introdução
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('section-intro').classList.add('active');
+        }
+        
+        // Adiciona interação aos componentes do celular
+        document.querySelectorAll('.phone-component').forEach(component => {
+            component.addEventListener('click', function() {
+                const label = this.querySelector('.component-label').textContent;
+                alert(`Você clicou no: ${label}\n\n${getComponentInfo(label)}`);
+            });
+        });
+        
+        function getComponentInfo(label) {
+            const info = {
+                'Liga/Desliga': 'Pressione para ligar/desligar o celular. Pressione e segure para reiniciar se o celular travar.',
+                'Volume': 'Aumente ou diminua o volume das chamadas, músicas e notificações.',
+                'Câmera Frontal': 'Use para selfies, videochamadas e reconhecimento facial (em alguns modelos).',
+                'Alto-falante': 'Por onde você ouve a voz da pessoa durante uma chamada telefônica.',
+                'Carregamento': 'Conecte o carregador aqui para recarregar a bateria do celular.',
+                'Microfone': 'Captura sua voz durante chamadas, gravações de áudio e comandos de voz.'
+            };
+            
+            return info[label] || 'Esta é uma parte importante do seu celular.';
+        }
+        
+        // Inicialização - garantir que a introdução esteja visível
+        document.addEventListener('DOMContentLoaded', function() {
+            goHome();
+        });
+    </script>
+</body>
+</html>
