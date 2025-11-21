@@ -16,7 +16,7 @@ Facilitar o primeiro contato com smartphones, proporcionando um ambiente seguro 
 - ✅ **Segurança** - Dicas importantes de proteção
 
 ## 🚀 Como Usar
-1. Acesse o simulador pelo link:(https://matosdacostaeduardo9-debug.github.io/simulador-smartphone/)
+1. Acesse o simulador pelo link:(https://matosdacostaeduardo9-debug.github.io/3-simulador-smartphone/)
 2. Clique nos ícones do celular para aprender sobre cada função
 3. Use o botão "🏠 Voltar ao Início" para reiniciar
 
